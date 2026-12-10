@@ -3,6 +3,7 @@ import { ChildService } from 'src/app/dashboard/child/child.service';
 import { Child } from "../models/child.model";
 
 @Component({
+  standalone: false,
   selector: 'app-add-child',
   templateUrl: './add-child.component.html',
   styleUrls: ['./add-child.component.css']

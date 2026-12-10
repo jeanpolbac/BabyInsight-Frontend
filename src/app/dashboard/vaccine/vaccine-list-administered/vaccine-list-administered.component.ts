@@ -4,6 +4,7 @@ import { VaccineService } from "../vaccine.service";
 import { ActivatedRoute } from "@angular/router";
 
 @Component({
+  standalone: false,
   selector: 'app-vaccine-list-administered',
   templateUrl: './vaccine-list-administered.component.html',
   styleUrls: ['./vaccine-list-administered.component.css']

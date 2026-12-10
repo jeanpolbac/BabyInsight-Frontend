@@ -4,6 +4,7 @@ import { ChildService } from '../child.service';
 import {RequestChild} from "../models/request.child.model";
 
 @Component({
+  standalone: false,
   selector: 'app-view-child',
   templateUrl: './view-child.component.html',
   styleUrls: ['./view-child.component.css']

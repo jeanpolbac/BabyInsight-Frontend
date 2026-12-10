@@ -4,6 +4,7 @@ import { RequestChild } from '../models/request.child.model';
 import { Router } from '@angular/router';
 
 @Component({
+  standalone: false,
   selector: 'app-list-children',
   templateUrl: './list-children.component.html',
   styleUrls: ['./list-children.component.css']

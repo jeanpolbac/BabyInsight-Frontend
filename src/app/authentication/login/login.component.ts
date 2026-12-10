@@ -3,6 +3,7 @@ import { AuthenticationService } from '../authentication.service';
 import { Router } from "@angular/router";
 
 @Component({
+  standalone: false,
   selector: 'app-login',
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.css']

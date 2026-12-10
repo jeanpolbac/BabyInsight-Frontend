@@ -4,6 +4,7 @@ import { VaccineService } from "../vaccine.service";
 import { Vaccine } from "../vaccine.model";
 
 @Component({
+  standalone: false,
   selector: 'app-vaccine-list-remaining',
   templateUrl: './vaccine-list-remaining.component.html',
   styleUrls: ['./vaccine-list-remaining.component.css']
