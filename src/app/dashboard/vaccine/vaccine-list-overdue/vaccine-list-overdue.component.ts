@@ -4,6 +4,7 @@ import { VaccineService } from "../vaccine.service";
 import { Vaccine } from '../vaccine.model';
 
 @Component({
+  standalone: false,
   selector: 'app-vaccine-list-overdue',
   templateUrl: './vaccine-list-overdue.component.html',
   styleUrls: ['./vaccine-list-overdue.component.css']
