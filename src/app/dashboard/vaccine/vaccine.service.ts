@@ -1,24 +1,38 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, throwError } from 'rxjs';
 import { Vaccine } from './vaccine.model';
+import { AuthenticationService } from '../../authentication/authentication.service';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class VaccineService {
-  private baseUrl = 'http://localhost:9092/api/vaccines';
-  private userId = 1;
+  private baseUrl = `${environment.apiBaseUrl}/api/vaccines`;
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private authenticationService: AuthenticationService) {}
 
-  private getHeaders(): { headers: HttpHeaders } {
-    const jwtToken = localStorage.getItem('jwt');
+  /**
+   * Reads the signed-in session once.
+   * @returns The numeric user id plus the request options, or null when not signed in.
+   */
+  private session(): { userId: number; options: { headers: HttpHeaders } } | null {
+    const token = this.authenticationService.getJwtToken();
+    const userId = this.authenticationService.getUserId();
+
+    if (token === null || userId === null) {
+      return null;
+    }
+
     return {
-      headers: new HttpHeaders({
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${jwtToken}`,
-      }),
+      userId,
+      options: {
+        headers: new HttpHeaders({
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        }),
+      },
     };
   }
 
@@ -28,8 +42,13 @@ export class VaccineService {
    * @returns An Observable of Vaccine[] representing the administered vaccines.
    */
   getAdministeredVaccines(childId: number): Observable<Vaccine[]> {
-    const url = `${this.baseUrl}/users/${this.userId}/children/${childId}/vaccines/administered/`;
-    return this.http.get<Vaccine[]>(url, this.getHeaders());
+    const session = this.session();
+    if (session === null) {
+      return throwError(() => new Error('Not signed in: no JWT token or user id in this session'));
+    }
+
+    const url = `${this.baseUrl}/users/${session.userId}/children/${childId}/vaccines/administered/`;
+    return this.http.get<Vaccine[]>(url, session.options);
   }
 
   /**
@@ -38,8 +57,13 @@ export class VaccineService {
    * @returns An Observable of Vaccine[] representing the overdue vaccines.
    */
   getOverdueVaccines(childId: number): Observable<Vaccine[]> {
-    const url = `${this.baseUrl}/users/${this.userId}/children/${childId}/vaccines/overdue/`;
-    return this.http.get<Vaccine[]>(url, this.getHeaders());
+    const session = this.session();
+    if (session === null) {
+      return throwError(() => new Error('Not signed in: no JWT token or user id in this session'));
+    }
+
+    const url = `${this.baseUrl}/users/${session.userId}/children/${childId}/vaccines/overdue/`;
+    return this.http.get<Vaccine[]>(url, session.options);
   }
 
   /**
@@ -48,7 +72,12 @@ export class VaccineService {
    * @returns An Observable of Vaccine[] representing the remaining vaccines.
    */
   getRemainingVaccines(childId: number): Observable<Vaccine[]> {
-    const url = `${this.baseUrl}/users/${this.userId}/children/${childId}/vaccines/remaining/`;
-    return this.http.get<Vaccine[]>(url, this.getHeaders());
+    const session = this.session();
+    if (session === null) {
+      return throwError(() => new Error('Not signed in: no JWT token or user id in this session'));
+    }
+
+    const url = `${this.baseUrl}/users/${session.userId}/children/${childId}/vaccines/remaining/`;
+    return this.http.get<Vaccine[]>(url, session.options);
   }
 }

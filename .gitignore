@@ -25,9 +25,9 @@ yarn-error.log
 .vscode/*
 .history/*
 
-# Angular environment files
-src/environments/*.ts
-!src/environments/environment*.example.ts
+# Angular environment files are tracked: they hold no secrets, only the API host.
+# Machine-specific overrides stay untracked.
+src/environments/*.local.ts
 
 
 # Miscellaneous
