@@ -1,25 +1,25 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { throwError } from 'rxjs/internal/observable/throwError';
-import { catchError, Observable, tap } from 'rxjs';
+import { catchError, Observable, tap, throwError } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 /**
  * Service for handling user authentication and authorization.
+ *
+ * Session storage contract: exactly two keys, both read at call time so a page
+ * refresh keeps the session alive for the life of the tab.
+ *   - 'jwt'    : the JWT returned by the login endpoint
+ *   - 'userId' : the numeric id of the logged-in user
  */
 export class AuthenticationService {
 
   // Define the base URL for the backend API
-  private baseUrl = 'http://localhost:9092';
-
-  private userId!: number;
-
-  private jwtToken: string | null = null;
+  private baseUrl = environment.apiBaseUrl;
 
   constructor(private http: HttpClient) {
-    this.jwtToken = localStorage.getItem('jwtToken');
   }
 
   /**
@@ -33,9 +33,12 @@ export class AuthenticationService {
     const authInfo = { emailAddress: email, password: password };
     return this.http.post(`${this.baseUrl}/auth/users/login/`, authInfo).pipe(
       tap((response: any) => {
-        if (response.jwt) {
+        // The login response is { jwt, user: { id, ... } }. Store both halves of
+        // the session, or neither: a token without an id is not a usable session.
+        const userId = response?.user?.id;
+        if (response?.jwt && userId !== undefined && userId !== null) {
           localStorage.setItem('jwt', response.jwt);
-          this.userId = response.user; // Set the userId property
+          localStorage.setItem('userId', String(userId));
         }
       })
     );
@@ -66,15 +69,30 @@ export class AuthenticationService {
    * @returns The JWT token or null if not available.
    */
   getJwtToken(): string | null {
-    return this.jwtToken;
+    return localStorage.getItem('jwt');
   }
 
   /**
    * Get the user's ID.
    *
-   * @returns The user's ID or null if not available.
+   * @returns The user's numeric ID or null if not available.
    */
-  getUserId(): any | null {
-    return this.userId;
+  getUserId(): number | null {
+    const stored = localStorage.getItem('userId');
+    if (stored === null || stored === '') {
+      return null;
+    }
+    const userId = Number(stored);
+    return Number.isFinite(userId) ? userId : null;
+  }
+
+  /**
+   * Clear the session (token and user id).
+   *
+   * The app has no logout control yet; wire this to one when it is added.
+   */
+  logout(): void {
+    localStorage.removeItem('jwt');
+    localStorage.removeItem('userId');
   }
 }
